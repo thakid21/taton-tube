@@ -1,0 +1,66 @@
+{
+  "manifest_version": 3,
+  "name": "Taton Tube — BTechBoi Labs",
+  "version": "1.4.0",
+  "description": "Suite local para YouTube y Shorts creada por BTechBoi Labs: OAuth 2.0 multi-canal, competidores, outliers, horarios PRIME ENG/ESP, Pre-test A/B y Taton AI Coach.",
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_popup": "src/popup/popup.html",
+    "default_title": "Taton Tube",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "assets/taton-avatar.png"
+      ],
+      "matches": [
+        "https://www.youtube.com/*",
+        "https://studio.youtube.com/*"
+      ]
+    }
+  ],
+  "permissions": [
+    "storage",
+    "alarms",
+    "clipboardWrite",
+    "identity"
+  ],
+  "host_permissions": [
+    "https://www.youtube.com/*",
+    "https://studio.youtube.com/*",
+    "https://www.googleapis.com/*",
+    "https://oauth2.googleapis.com/*",
+    "https://youtubeanalytics.googleapis.com/*",
+    "https://suggestqueries.google.com/*",
+    "https://generativelanguage.googleapis.com/*"
+  ],
+  "background": {
+    "service_worker": "src/background/service-worker.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.youtube.com/*",
+        "https://studio.youtube.com/*"
+      ],
+      "js": [
+        "src/shared/seo.js",
+        "src/content/content.js"
+      ],
+      "css": [
+        "src/content/content.css"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}

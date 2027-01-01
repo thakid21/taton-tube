@@ -1,0 +1,22 @@
+# Sistema operativo / editores
+.DS_Store
+Thumbs.db
+desktop.ini
+*.tmp
+*.bak
+.vscode/
+.idea/
+
+# Logs y temporales
+*.log
+npm-debug.log*
+node_modules/
+
+# Secretos / backups locales
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*backup*.json
+*secrets*.json

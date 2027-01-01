@@ -1,0 +1,1364 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Taton Tube — BTechBoi Labs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" />
+  <link rel="stylesheet" href="dashboard.css" />
+</head>
+<body>
+  <div class="layout">
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-row">
+          <img class="brand-mascot" id="taton-egg-trigger" src="../../assets/taton-avatar.png" alt="Taton" title="Taton Tube" />
+          <div class="brand-text-wrap">
+            <div class="brand-name-row">
+              <span class="brand-name">TATON TUBE</span>
+              <span class="version-pill">v1.4.0</span>
+            </div>
+            <span class="brand-sub">by BTechBoi Labs</span>
+          </div>
+        </div>
+        <span class="api-badge" id="dash-api-badge">Modo público</span>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-label">Canal activo</div>
+        <div class="channel-select-wrap">
+          <span class="ch-dot" id="dash-active-dot" style="background:#ff1e2d;"></span>
+          <select id="dash-channel-select" class="input">
+            <option value="all">Todos los canales (0/5)</option>
+          </select>
+        </div>
+        <div id="dash-sidebar-channels" class="sidebar-ch-list"></div>
+      </div>
+
+      <nav class="nav">
+        <div class="nav-group-label rec">★ Recomendado</div>
+        <button class="nav-item active" data-view="overview">Resumen general</button>
+        <button class="nav-item" data-view="analytics">Analytics OAuth <span class="nav-count" id="nav-oauth-count">0/5</span></button>
+        <button class="nav-item" data-view="thumb-test">Pre-test Miniaturas</button>
+        <button class="nav-item" data-view="ai-coach">AI Coach e Ideas</button>
+        <div class="nav-group-label">Analítica y canales</div>
+        <button class="nav-item" data-view="channels">Mis canales <span class="nav-count" id="nav-ch-count">0/5</span></button>
+        <button class="nav-item" data-view="tracker">Tracker VPH <span class="nav-count" id="nav-tr-count">0</span></button>
+        <button class="nav-item" data-view="audit">Auditoría y Horario</button>
+        <button class="nav-item" data-view="schedule">Horarios ENG / ESP</button>
+        <div class="nav-group-label">Crecimiento y SEO</div>
+        <button class="nav-item" data-view="outliers">Outliers</button>
+        <button class="nav-item" data-view="competitors">Competidores</button>
+        <button class="nav-item" data-view="keywords">Keywords</button>
+        <button class="nav-item" data-view="seo">Laboratorio SEO</button>
+        <div class="nav-group-label">Producción y sistema</div>
+        <button class="nav-item" data-view="ai-studio">Estudio IA</button>
+        <button class="nav-item" data-view="productivity">Productividad</button>
+        <button class="nav-item" data-view="config">Configuración</button>
+      </nav>
+
+      <div class="sidebar-footer has-taton-perch">
+        <div class="taton-perch taton-perch-sidebar" data-taton-pose="sleeping" aria-hidden="true"></div>
+        <button class="btn primary full" id="btn-dash-refresh-all">Actualizar todo</button>
+        <button class="btn full" id="btn-dash-export">Exportar JSON</button>
+        <div id="dash-global-msg" class="hint"></div>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main">
+      <!-- 1. OVERVIEW -->
+      <section class="view active" id="view-overview">
+        <header class="view-header">
+          <div>
+            <h1>Resumen general</h1>
+            <p class="subtitle" id="overview-subtitle">Vista consolidada de tus canales, videos, Shorts y keywords.</p>
+          </div>
+          <div class="btn-row">
+            <button class="btn primary" id="ov-btn-add-channel">+ Añadir canal</button>
+            <button class="btn" id="ov-btn-go-seo">Laboratorio SEO</button>
+          </div>
+        </header>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <span class="kpi-label">Canales activos</span>
+            <strong class="kpi-val" id="kpi-channels">0/5</strong>
+            <span class="kpi-sub">Máximo 5 canales</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Suscriptores totales</span>
+            <strong class="kpi-val" id="kpi-subs">—</strong>
+            <span class="kpi-sub" id="kpi-subs-sub">Suma de canales con dato</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Videos y Shorts seguidos</span>
+            <strong class="kpi-val" id="kpi-tracked">0</strong>
+            <span class="kpi-sub" id="kpi-tracked-sub">0 largos · 0 Shorts</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Mejor VPH registrado</span>
+            <strong class="kpi-val accent" id="kpi-best-vph">—</strong>
+            <span class="kpi-sub ellipsis" id="kpi-best-vph-title">Sin videos seguidos aún</span>
+          </div>
+        </div>
+
+        <div class="card hub-card has-taton-perch" id="ov-feature-hub">
+          <div class="taton-perch taton-perch-top" data-taton-pose="peeking" aria-hidden="true"></div>
+          <div class="hub-header">
+            <div>
+              <h2>Centro de herramientas</h2>
+              <p class="hint" style="margin:2px 0 0;">Paneles organizados por categoría y flujo recomendado para tus canales.</p>
+            </div>
+            <div class="hub-filter-bar" role="tablist" aria-label="Filtrar herramientas">
+              <button type="button" class="hub-filter active" data-hub-cat="recommended">★ Recomendado</button>
+              <button type="button" class="hub-filter" data-hub-cat="analytics">Analítica</button>
+              <button type="button" class="hub-filter" data-hub-cat="growth">Crecimiento y SEO</button>
+              <button type="button" class="hub-filter" data-hub-cat="ai">Estudio IA y Flujo</button>
+              <button type="button" class="hub-filter" data-hub-cat="all">Ver todas</button>
+            </div>
+          </div>
+          <div id="ov-hub-panels" class="hub-panels-grid"></div>
+        </div>
+
+        <div class="card hidden" id="ov-analytics-card">
+          <div class="card-head">
+            <h2>Analytics privados (últimos 28 días)</h2>
+            <button class="btn small" data-jump="analytics">Ver Analytics →</button>
+          </div>
+          <div class="kpi-grid kpi-grid-3">
+            <div class="kpi-card compact">
+              <span class="kpi-label">Vistas 28d</span>
+              <strong class="kpi-val" id="ov-an-views">—</strong>
+            </div>
+            <div class="kpi-card compact">
+              <span class="kpi-label">Horas vistas 28d</span>
+              <strong class="kpi-val" id="ov-an-hours">—</strong>
+            </div>
+            <div class="kpi-card compact">
+              <span class="kpi-label">Subs netos 28d</span>
+              <strong class="kpi-val accent" id="ov-an-subs">—</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2-wide">
+          <div class="card">
+            <div class="card-head">
+              <h2>Mis canales</h2>
+              <button class="btn small" data-jump="channels">Gestionar →</button>
+            </div>
+            <div id="ov-channels-list" class="stack"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>Top Tracker por VPH</h2>
+              <button class="btn small" data-jump="tracker">Ver todos →</button>
+            </div>
+            <div id="ov-tracker-list" class="stack"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2 id="ov-kw-title">Keywords guardadas</h2>
+            <div class="btn-row">
+              <button class="btn small" id="ov-btn-copy-kw">Copiar todas</button>
+              <button class="btn small" data-jump="keywords">Ir a Keywords →</button>
+            </div>
+          </div>
+          <div id="ov-kw-list" class="kw-pills"></div>
+        </div>
+      </section>
+
+      <!-- 1B. ANALYTICS OAUTH -->
+      <section class="view" id="view-analytics">
+        <header class="view-header">
+          <div>
+            <h1>Analytics OAuth</h1>
+            <p class="subtitle" id="an-subtitle">Métricas privadas de YouTube Analytics API v2 de tus canales conectados.</p>
+          </div>
+          <div class="btn-row">
+            <select id="an-days" class="input" style="width:auto;min-width:130px;">
+              <option value="7">Últimos 7 días</option>
+              <option value="28" selected>Últimos 28 días</option>
+              <option value="90">Últimos 90 días</option>
+            </select>
+            <button class="btn" id="an-btn-export-csv">Exportar CSV</button>
+            <button class="btn" id="an-btn-connect">+ Conectar canal</button>
+            <button class="btn primary" id="an-btn-refresh">Actualizar Analytics</button>
+          </div>
+        </header>
+
+        <div id="an-msg" class="hint"></div>
+
+        <div id="an-empty" class="card empty-state-card">
+          <h2>Conecta tus canales con OAuth 2.0</h2>
+          <p class="subtitle" style="max-width:560px;margin:8px auto 16px;">
+            Vincula hasta 5 canales con un solo OAuth 2.0 Client ID para ver vistas, horas vistas, retención,
+            fuentes de tráfico, top videos/Shorts y comparativa multi-canal sin cambiar de cuenta.
+          </p>
+          <div class="btn-row" style="justify-content:center;">
+            <button class="btn primary" id="an-empty-config">Configurar OAuth 2.0</button>
+            <button class="btn" id="an-empty-connect">+ Conectar con Google</button>
+          </div>
+        </div>
+
+        <div id="an-content" class="stack-lg hidden">
+          <div class="kpi-grid an-kpi-grid">
+            <div class="kpi-card">
+              <span class="kpi-label">Vistas</span>
+              <strong class="kpi-val" id="an-kpi-views">—</strong>
+              <span class="kpi-sub" id="an-kpi-range">Últimos 28 días</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Horas vistas</span>
+              <strong class="kpi-val" id="an-kpi-hours">—</strong>
+              <span class="kpi-sub" id="an-kpi-minutes">— min</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Retención media</span>
+              <strong class="kpi-val accent" id="an-kpi-ret">—</strong>
+              <span class="kpi-sub" id="an-kpi-avgdur">Duración media: —</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Subs netos</span>
+              <strong class="kpi-val" id="an-kpi-subs">—</strong>
+              <span class="kpi-sub" id="an-kpi-subs-detail">+0 / -0</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Engagement</span>
+              <strong class="kpi-val" id="an-kpi-likes">—</strong>
+              <span class="kpi-sub" id="an-kpi-eng-detail">0 com. · 0 comp.</span>
+            </div>
+            <div class="kpi-card hidden" id="an-kpi-reach-card">
+              <span class="kpi-label">Impresiones / CTR</span>
+              <strong class="kpi-val" id="an-kpi-impr">—</strong>
+              <span class="kpi-sub" id="an-kpi-ctr">CTR: —</span>
+            </div>
+          </div>
+
+          <div class="card hidden" id="an-compare-card">
+            <div class="card-head">
+              <h2>Comparativa multi-canal</h2>
+              <span class="hint" style="margin:0;">Todos los canales OAuth conectados en paralelo</span>
+            </div>
+            <div class="table-wrap">
+              <table class="an-table">
+                <thead>
+                  <tr>
+                    <th>Canal</th>
+                    <th>Vistas</th>
+                    <th>Horas</th>
+                    <th>Retención</th>
+                    <th>Subs netos</th>
+                    <th>Likes</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="an-compare-body"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="grid-2-wide">
+            <div class="card">
+              <div class="card-head">
+                <h2>Vistas diarias</h2>
+                <span class="hint" id="an-daily-meta" style="margin:0;"></span>
+              </div>
+              <div id="an-daily-chart" class="daily-chart"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <h2>Fuentes de tráfico</h2>
+              </div>
+              <div id="an-traffic-list" class="traffic-list"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>Top videos y Shorts (Analytics)</h2>
+              <span class="hint" style="margin:0;">Pulsa "+ Seguir" para añadirlos al Tracker VPH</span>
+            </div>
+            <div id="an-top-videos" class="an-top-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. CHANNELS -->
+      <section class="view" id="view-channels">
+        <header class="view-header">
+          <div>
+            <h1>Mis canales <span class="muted-inline" id="ch-header-count">(0/5)</span></h1>
+            <p class="subtitle">Administra hasta 5 canales con idioma, formato principal, color y conexión OAuth 2.0 privada.</p>
+          </div>
+          <div class="btn-row">
+            <button class="btn" id="ch-btn-refresh">Actualizar métricas</button>
+            <button class="btn" id="ch-btn-oauth-new">+ Conectar con Google</button>
+            <button class="btn primary" id="ch-btn-new">+ Añadir canal</button>
+          </div>
+        </header>
+
+        <div id="ch-msg" class="hint"></div>
+
+        <form id="dash-channel-form" class="card ch-form hidden">
+          <div class="card-head">
+            <h2 id="ch-form-title">Añadir canal</h2>
+            <button type="button" class="btn small" id="ch-btn-cancel">Cerrar</button>
+          </div>
+          <input type="hidden" id="dch-id" />
+          <div class="form-grid">
+            <div class="field">
+              <label>Nombre del canal</label>
+              <input id="dch-name" class="input" placeholder="Ej. KuboZero" required />
+            </div>
+            <div class="field">
+              <label>@Handle / ID UC... / URL</label>
+              <input id="dch-handle" class="input" placeholder="@tucanal" required />
+            </div>
+            <div class="field">
+              <label>Idioma</label>
+              <select id="dch-lang" class="input">
+                <option value="es">Español (es)</option>
+                <option value="en">English (en)</option>
+                <option value="pt">Português (pt)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Formato principal</label>
+              <select id="dch-format" class="input">
+                <option value="mixto">Mixto (Videos + Shorts)</option>
+                <option value="long">Video largo</option>
+                <option value="short">Shorts</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label>Color identificador</label>
+            <div class="color-swatches" id="dch-swatches"></div>
+          </div>
+          <div class="btn-row" style="justify-content:flex-end;">
+            <button type="button" class="btn" id="dch-cancel-btn">Cancelar</button>
+            <button type="submit" class="btn primary" id="dch-save-btn">Guardar canal</button>
+          </div>
+        </form>
+
+        <div id="dash-channels-grid" class="channels-grid"></div>
+      </section>
+
+      <!-- 3. TRACKER -->
+      <section class="view" id="view-tracker">
+        <header class="view-header">
+          <div>
+            <h1>Tracker VPH</h1>
+            <p class="subtitle">Seguimiento histórico de vistas por hora para videos largos y Shorts.</p>
+          </div>
+          <div class="btn-row">
+            <button class="btn" id="btn-tr-export-csv">Exportar CSV</button>
+            <button class="btn primary" id="tr-btn-refresh">Actualizar con API</button>
+          </div>
+        </header>
+
+        <div class="card hidden vph-chart-panel" id="tracker-history-panel">
+          <div class="card-head">
+            <h2 id="tr-hist-title">Curva histórica VPH</h2>
+            <button class="btn small" id="tr-hist-close">Cerrar ✕</button>
+          </div>
+          <div id="tr-hist-meta" class="hint" style="margin-bottom:8px;"></div>
+          <div id="tr-hist-chart"></div>
+        </div>
+
+        <div class="card toolbar">
+          <input id="tr-search" class="input toolbar-search" placeholder="Buscar por título o canal..." />
+          <div class="seg-toggle">
+            <button type="button" class="active" data-tr-fmt="all">Todos</button>
+            <button type="button" data-tr-fmt="long">Videos largos</button>
+            <button type="button" data-tr-fmt="short">Shorts</button>
+          </div>
+          <select id="tr-sort" class="input toolbar-select">
+            <option value="vph">Ordenar: VPH desc</option>
+            <option value="views">Ordenar: Vistas desc</option>
+            <option value="recent">Ordenar: Más recientes</option>
+          </select>
+          <label class="inline-check">
+            <input type="checkbox" id="tr-ignore-channel" />
+            <span>Ignorar filtro de canal</span>
+          </label>
+        </div>
+
+        <div id="tr-msg" class="hint"></div>
+        <div id="dash-tracker-list" class="tracker-grid"></div>
+      </section>
+
+      <!-- 4. KEYWORDS -->
+      <section class="view" id="view-keywords">
+        <header class="view-header">
+          <div>
+            <h1>Keywords</h1>
+            <p class="subtitle" id="kw-view-subtitle">Investigación en vivo con autocompletado de YouTube y listas por canal.</p>
+          </div>
+        </header>
+
+        <div class="card hidden" id="ov-analytics-card">
+          <div class="card-head">
+            <h2>Analytics privados (últimos 28 días)</h2>
+            <button class="btn small" data-jump="analytics">Ver Analytics →</button>
+          </div>
+          <div class="kpi-grid kpi-grid-3">
+            <div class="kpi-card compact">
+              <span class="kpi-label">Vistas 28d</span>
+              <strong class="kpi-val" id="ov-an-views">—</strong>
+            </div>
+            <div class="kpi-card compact">
+              <span class="kpi-label">Horas vistas 28d</span>
+              <strong class="kpi-val" id="ov-an-hours">—</strong>
+            </div>
+            <div class="kpi-card compact">
+              <span class="kpi-label">Subs netos 28d</span>
+              <strong class="kpi-val accent" id="ov-an-subs">—</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2-wide">
+          <div class="card">
+            <div class="card-head">
+              <h2>Explorar sugerencias</h2>
+              <button class="btn small" id="kw-btn-copy-sug">Copiar todas</button>
+            </div>
+            <div class="search-row">
+              <input id="dkw-input" class="input" placeholder="Buscar keyword en YouTube..." />
+              <button class="btn primary" id="dkw-btn-search">Buscar</button>
+            </div>
+            <div class="modifiers">
+              <button class="chip-mod" data-mod="cómo ">+ cómo</button>
+              <button class="chip-mod" data-mod="mejor ">+ mejor</button>
+              <button class="chip-mod" data-mod="tutorial ">+ tutorial</button>
+              <button class="chip-mod" data-mod=" vs">+ vs</button>
+              <button class="chip-mod" data-mod=" #shorts">+ #shorts</button>
+              <button class="chip-mod" data-mod=" 2026">+ 2026</button>
+              <button class="chip-mod" data-mod=" sin cara">+ sin cara</button>
+              <button class="chip-mod" data-mod=" trucos">+ trucos</button>
+            </div>
+            <div id="dkw-meta" class="hint"></div>
+            <div id="dkw-results" class="kw-results"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2 id="dkw-saved-title">Guardadas (0)</h2>
+              <div class="btn-row">
+                <button class="btn small" id="dkw-btn-send-seo">Enviar a SEO</button>
+                <button class="btn small" id="dkw-btn-copy-saved">Copiar</button>
+                <button class="btn small" id="dkw-btn-export-csv">CSV</button>
+              </div>
+            </div>
+            <div id="dkw-saved" class="kw-pills"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. SEO LAB -->
+      <section class="view" id="view-seo">
+        <header class="view-header">
+          <div>
+            <h1>Laboratorio SEO</h1>
+            <p class="subtitle">Evalúa título, descripción, etiquetas y checklist pre-publicación para videos largos o Shorts.</p>
+          </div>
+          <div class="seg-toggle">
+            <button type="button" id="dseo-fmt-long" class="active">Video largo</button>
+            <button type="button" id="dseo-fmt-short">Short</button>
+          </div>
+        </header>
+
+        <div class="card hidden" id="ov-analytics-card">
+          <div class="card-head">
+            <h2>Analytics privados (últimos 28 días)</h2>
+            <button class="btn small" data-jump="analytics">Ver Analytics →</button>
+          </div>
+          <div class="kpi-grid kpi-grid-3">
+            <div class="kpi-card compact">
+              <span class="kpi-label">Vistas 28d</span>
+              <strong class="kpi-val" id="ov-an-views">—</strong>
+            </div>
+            <div class="kpi-card compact">
+              <span class="kpi-label">Horas vistas 28d</span>
+              <strong class="kpi-val" id="ov-an-hours">—</strong>
+            </div>
+            <div class="kpi-card compact">
+              <span class="kpi-label">Subs netos 28d</span>
+              <strong class="kpi-val accent" id="ov-an-subs">—</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2-wide">
+          <div class="card stack-lg">
+            <div class="field">
+              <label>Keyword objetivo</label>
+              <input id="dseo-kw" class="input" placeholder="Ej. blender tutorial español" />
+            </div>
+            <div class="field">
+              <label>Título (<span id="dseo-title-count">0</span> chars)</label>
+              <input id="dseo-title" class="input" placeholder="Escribe el título del video o Short..." />
+            </div>
+            <div class="field">
+              <label>Descripción (<span id="dseo-desc-count">0</span> chars)</label>
+              <textarea id="dseo-desc" class="input textarea-lg" placeholder="Pega la descripción, capítulos (00:00), enlaces y hashtags (#shorts)..."></textarea>
+            </div>
+            <div class="field">
+              <label>Etiquetas separadas por coma (<span id="dseo-tags-count">0</span>/500)</label>
+              <input id="dseo-tags" class="input" placeholder="tag1, tag2, tag3..." />
+            </div>
+          </div>
+
+          <div class="stack-lg">
+            <div class="card">
+              <div class="card-head">
+                <h2 id="dseo-score-label">Score SEO local</h2>
+                <strong class="seo-big-score" id="dseo-score">0/100</strong>
+              </div>
+              <div class="bar-track lg"><div class="bar-fill" id="dseo-bar"></div></div>
+              <div id="dseo-checks" class="checks"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <h2 id="dseo-cl-title">Checklist pre-publicación</h2>
+                <button class="btn small" id="dseo-cl-reset">Reiniciar</button>
+              </div>
+              <div id="dseo-checklist" class="checklist"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. CONFIG -->
+      <section class="view" id="view-config">
+        <header class="view-header">
+          <div>
+            <h1>Configuración</h1>
+            <p class="subtitle">Ajustes locales, clave opcional de YouTube Data API v3 y respaldo de datos.</p>
+          </div>
+        </header>
+
+        <div class="card config-card stack-lg">
+          <div class="field">
+            <label>YouTube Data API v3 Key (opcional)</label>
+            <div class="secret-row">
+              <input id="dcfg-api-key" type="password" class="input" placeholder="AIza..." autocomplete="off" spellcheck="false" />
+              <button type="button" class="btn small secret-btn" data-toggle-secret="dcfg-api-key" title="Mostrar u ocultar">Ver</button>
+              <button type="button" class="btn small secret-btn" data-copy-secret="dcfg-api-key" title="Copiar al portapapeles">Copiar</button>
+              <button type="button" class="btn small secret-btn" data-paste-secret="dcfg-api-key" title="Pegar desde el portapapeles">Pegar</button>
+            </div>
+            <div class="btn-row" style="margin-top:6px;">
+              <button class="btn small" id="dcfg-test-key">Probar key</button>
+              <span id="dcfg-key-status" class="hint" style="margin:0;"></span>
+            </div>
+          </div>
+
+          <div class="toggles">
+            <label class="toggle-item"><input type="checkbox" id="dcfg-watch" /><span>Mostrar panel lateral en videos y Shorts (`/watch` y `/shorts`)</span></label>
+            <label class="toggle-item"><input type="checkbox" id="dcfg-feed" /><span>Mostrar badges VPH / Outlier en búsquedas, feeds y Shorts</span></label>
+            <label class="toggle-item"><input type="checkbox" id="dcfg-studio" /><span>Mostrar panel SEO y checklist en YouTube Studio</span></label>
+          </div>
+
+          <div class="form-grid">
+            <div class="field">
+              <label>Umbral Outlier (× mediana)</label>
+              <input id="dcfg-outlier" type="number" step="0.5" min="1.2" max="20" class="input" />
+            </div>
+            <div class="field">
+              <label>Idioma global keywords</label>
+              <select id="dcfg-lang" class="input">
+                <option value="es">Español (es)</option>
+                <option value="en">English (en)</option>
+                <option value="pt">Português (pt)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Auto-actualización tracker y canales (min)</label>
+              <input id="dcfg-interval" type="number" min="15" max="1440" class="input" />
+            </div>
+          </div>
+
+          <div class="divider"></div>
+          <div class="oauth-section">
+            <div class="card-head" style="margin-bottom:8px;">
+              <h2>OAuth 2.0 — YouTube Analytics privado (multi-canal)</h2>
+            </div>
+            <div class="field">
+              <label>Redirect URI (pégala en Google Cloud Console → Credenciales → URIs de redireccionamiento autorizados)</label>
+              <div class="search-row">
+                <input id="dcfg-oauth-redirect" type="text" class="input" readonly value="" />
+                <button type="button" class="btn small" id="dcfg-copy-redirect">Copiar URI</button>
+              </div>
+            </div>
+            <div class="form-grid" style="margin-top:10px;">
+              <div class="field">
+                <label>OAuth 2.0 Client ID</label>
+                <input id="dcfg-oauth-client-id" type="text" class="input" placeholder="123456-abc.apps.googleusercontent.com" />
+              </div>
+              <div class="field">
+                <label>OAuth 2.0 Client Secret</label>
+                <div class="secret-row">
+                  <input id="dcfg-oauth-client-secret" type="password" class="input" placeholder="GOCSPX-..." autocomplete="off" spellcheck="false" />
+                  <button type="button" class="btn small secret-btn" data-toggle-secret="dcfg-oauth-client-secret" title="Mostrar u ocultar">Ver</button>
+                  <button type="button" class="btn small secret-btn" data-copy-secret="dcfg-oauth-client-secret" title="Copiar al portapapeles">Copiar</button>
+                  <button type="button" class="btn small secret-btn" data-paste-secret="dcfg-oauth-client-secret" title="Pegar desde el portapapeles">Pegar</button>
+                </div>
+              </div>
+            </div>
+            <div class="oauth-help">
+              <strong>Guía rápida:</strong>
+              <ol>
+                <li>Puedes crear el proyecto de Google Cloud y el Client ID en <b>cualquier cuenta de Google</b> (no hace falta que sea la de tus canales).</li>
+                <li>Activa <b>YouTube Data API v3</b> y <b>YouTube Analytics API</b> en <i>APIs y servicios → Biblioteca</i>.</li>
+                <li>En <i>Pantalla de consentimiento OAuth</i> (modo <b>Testing</b>, gratis y sin verificación), añade en <b>Usuarios de prueba (Test users)</b> los correos de Google de los canales que quieras conectar.</li>
+                <li>Crea una credencial OAuth de tipo <b>Aplicación web</b> y pega arriba el <i>Client ID</i>, el <i>Client Secret</i> y la <i>Redirect URI</i> (si usas Chrome y Brave, añade la URI de cada navegador).</li>
+              </ol>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+          <div class="oauth-section">
+            <div class="card-head" style="margin-bottom:8px;">
+              <h2>Gemini AI (opcional — AI Coach, Ideas, Guiones y Miniaturas)</h2>
+            </div>
+            <div class="field">
+              <label>Gemini API Key</label>
+              <div class="secret-row">
+                <input id="dcfg-gemini-key" type="password" class="input" placeholder="AIza..." autocomplete="off" spellcheck="false" />
+                <button type="button" class="btn small secret-btn" data-toggle-secret="dcfg-gemini-key" title="Mostrar u ocultar">Ver</button>
+                <button type="button" class="btn small secret-btn" data-copy-secret="dcfg-gemini-key" title="Copiar al portapapeles">Copiar</button>
+                <button type="button" class="btn small secret-btn" data-paste-secret="dcfg-gemini-key" title="Pegar desde el portapapeles">Pegar</button>
+              </div>
+              <div class="btn-row" style="margin-top:6px;">
+                <button type="button" class="btn small" id="dcfg-test-gemini">Probar Gemini Key</button>
+                <span id="dcfg-gemini-status" class="hint" style="margin:0;"></span>
+              </div>
+            </div>
+            <div class="form-grid" style="margin-top:10px;">
+              <div class="field">
+                <label>Modelo de texto IA</label>
+                <select id="dcfg-gemini-text-model" class="input">
+                  <option value="gemini-helium">Gemini Helium (rápido y eficiente)</option>
+                  <option value="gemini-4-neon">Gemini 4 Neon (más potente)</option>
+                  <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite (ultra ligero)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Modelo de miniaturas IA</label>
+                <select id="dcfg-gemini-image-model" class="input">
+                  <option value="gemini-nano-banana-2.1">Nano Banana 2.1 (equilibrado)</option>
+                  <option value="gemini-3.1-flash-lite-image">Nano Banana 2 Lite (ultra rápido)</option>
+                  <option value="gemini-nano-banana-3">Nano Banana 3 (máxima calidad)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+          <div class="btn-row">
+            <button class="btn primary" id="dcfg-save">Guardar configuración</button>
+            <span id="dcfg-msg" class="hint" style="margin:0;"></span>
+          </div>
+
+          <div class="divider"></div>
+          <div class="btn-row">
+            <button class="btn" id="dcfg-export">Exportar backup JSON</button>
+            <button class="btn danger" id="dcfg-clear">Borrar métricas y keywords</button>
+          </div>
+          <p class="hint" style="margin:0;">Al borrar métricas y keywords, tus canales configurados se conservan intactos.</p>
+        </div>
+      </section>
+
+      <!-- 6. COMPETITORS -->
+      <section class="view" id="view-competitors">
+        <header class="view-header">
+          <div>
+            <h1>Competidores</h1>
+            <p class="subtitle">Sigue canales rivales, compara sus métricas y detecta sus videos outlier recientes.</p>
+          </div>
+          <div class="btn-row">
+            <button class="btn" id="comp-btn-csv">Exportar CSV</button>
+            <button class="btn primary" id="comp-btn-refresh">Actualizar todos</button>
+          </div>
+        </header>
+
+        <div class="card">
+          <div class="search-row">
+            <input id="comp-input" class="input" placeholder="@handle, ID UC... o URL del canal rival" />
+            <input id="comp-name-input" class="input" style="max-width:220px;" placeholder="Alias opcional" />
+            <button class="btn primary" id="comp-btn-add">+ Añadir rival</button>
+          </div>
+          <div id="comp-msg" class="hint" style="margin-top:6px;"></div>
+        </div>
+
+        <div class="kpi-grid kpi-grid-3">
+          <div class="kpi-card compact">
+            <span class="kpi-label">Rivales seguidos</span>
+            <strong class="kpi-val" id="comp-kpi-count">0/15</strong>
+          </div>
+          <div class="kpi-card compact">
+            <span class="kpi-label">Outliers detectados</span>
+            <strong class="kpi-val accent" id="comp-kpi-outliers">0</strong>
+          </div>
+          <div class="kpi-card compact">
+            <span class="kpi-label">Mediana rival máx.</span>
+            <strong class="kpi-val" id="comp-kpi-med">—</strong>
+          </div>
+        </div>
+
+        <div id="comp-list" class="channels-grid"></div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>Outliers recientes de competidores (≥1.8× su mediana)</h2>
+          </div>
+          <div id="comp-outliers-list" class="tracker-grid"></div>
+        </div>
+      </section>
+
+      <!-- 7. NICHE OUTLIERS -->
+      <section class="view" id="view-outliers">
+        <header class="view-header">
+          <div>
+            <h1>Buscador de Outliers</h1>
+            <p class="subtitle">Encuentra videos y Shorts que rinden muy por encima de la media de su canal o del nicho.</p>
+          </div>
+        </header>
+
+        <div class="card has-taton-perch">
+          <div class="taton-perch taton-perch-top-play" data-taton-pose="playing" aria-hidden="true"></div>
+          <div class="search-row" style="flex-wrap:wrap;">
+            <input id="out-input" class="input" placeholder="Ej. tutorial editing capcut, misterios reales..." />
+            <div class="seg-toggle">
+              <button type="button" class="active" data-out-fmt="all">Todos</button>
+              <button type="button" data-out-fmt="long">Largos</button>
+              <button type="button" data-out-fmt="short">Shorts</button>
+            </div>
+            <button class="btn primary" id="out-btn-search">Buscar Outliers</button>
+          </div>
+          <div id="out-msg" class="hint" style="margin-top:6px;"></div>
+        </div>
+
+        <div id="out-results" class="tracker-grid"></div>
+      </section>
+
+      <!-- 8. AUDIT, HEATMAP & ACHIEVEMENTS -->
+      <section class="view" id="view-audit">
+        <header class="view-header">
+          <div>
+            <h1>Auditoría, Horario y Logros</h1>
+            <p class="subtitle" id="audit-subtitle">Diagnóstico del canal, mejor hora para publicar y metas de crecimiento.</p>
+          </div>
+          <button class="btn primary" id="audit-btn-run">Ejecutar auditoría</button>
+        </header>
+
+        <div id="audit-msg" class="hint"></div>
+
+        <div class="grid-2-wide">
+          <div class="card">
+            <div class="card-head">
+              <h2>Score de Auditoría</h2>
+              <span class="pill" id="audit-source-pill">Sin auditar</span>
+            </div>
+            <div class="audit-hero">
+              <div class="audit-score-ring" id="audit-score-ring">—</div>
+              <div class="stack" style="flex:1;" id="audit-metrics-summary"></div>
+            </div>
+            <div id="audit-findings" class="stack" style="margin-top:12px;"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>Mejor hora para publicar</h2>
+              <span class="hint" id="audit-hm-count" style="margin:0;"></span>
+            </div>
+            <div id="audit-top-slots" class="btn-row" style="margin-bottom:10px;"></div>
+            <div id="audit-heatmap" class="heatmap-wrap"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>Logros y Metas</h2>
+            <span class="pill" id="ach-count-pill">0/0 desbloqueados</span>
+          </div>
+
+          <div class="form-grid" style="margin-bottom:12px;">
+            <div class="field">
+              <label>Meta de suscriptores</label>
+              <input id="goal-subs" type="number" min="1" class="input" placeholder="1000" />
+            </div>
+            <div class="field">
+              <label>Meta de vistas 28d</label>
+              <input id="goal-views" type="number" min="1" class="input" placeholder="10000" />
+            </div>
+            <div class="field">
+              <label>Meta de subidas / mes</label>
+              <input id="goal-uploads" type="number" min="1" class="input" placeholder="8" />
+            </div>
+          </div>
+          <div class="btn-row" style="margin-bottom:14px;">
+            <button class="btn primary small" id="goal-btn-save">Guardar metas</button>
+            <span id="goal-msg" class="hint" style="margin:0;"></span>
+          </div>
+
+          <div id="goal-progress-bars" class="stack" style="margin-bottom:14px;"></div>
+          <div id="ach-badges-grid" class="badge-grid"></div>
+        </div>
+      </section>
+
+      <!-- 9. AI COACH & DAILY IDEAS -->
+      <section class="view" id="view-ai-coach">
+        <header class="view-header">
+          <div class="taton-ai-header">
+            <img class="taton-ai-avatar" src="../../assets/taton-avatar.png" alt="Taton, asistente IA" />
+            <div>
+              <h1>Taton AI Coach e Ideas Diarias</h1>
+              <p class="subtitle">Tu gato estratega conectado a los datos reales de tu canal (requiere Gemini API Key opcional).</p>
+            </div>
+          </div>
+          <span class="pill" id="ai-status-pill">Sin Gemini Key</span>
+        </header>
+
+        <div class="grid-2-wide">
+          <div class="card chat-card">
+            <div class="card-head">
+              <h2>Taton AI Coach</h2>
+              <button class="btn small" id="coach-btn-clear">Limpiar chat</button>
+            </div>
+            <div class="btn-row" style="flex-wrap:wrap;margin-bottom:8px;">
+              <button class="btn small" data-coach-prompt="Analiza las métricas de mi canal y dime las 3 acciones de mayor impacto esta semana.">Diagnóstico rápido</button>
+              <button class="btn small" data-coach-prompt="¿Cómo puedo mejorar mi retención en los primeros 30 segundos según mi formato?">Mejorar retención</button>
+              <button class="btn small" data-coach-prompt="Dame 3 formas de convertir más vistas en suscriptores.">Más subs</button>
+            </div>
+            <div id="coach-messages" class="chat-box"></div>
+            <div class="search-row" style="margin-top:8px;">
+              <input id="coach-input" class="input" placeholder="Pregunta sobre tu canal, CTR, Shorts o estrategia..." />
+              <button class="btn primary" id="coach-btn-send">Enviar</button>
+            </div>
+            <div id="coach-msg" class="hint" style="margin-top:6px;"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>Daily Ideas</h2>
+              <div class="btn-row">
+                <select id="ideas-format" class="input" style="width:auto;min-width:110px;">
+                  <option value="mixto">Mixto</option>
+                  <option value="long">Largos</option>
+                  <option value="short">Shorts</option>
+                </select>
+                <button class="btn primary small" id="ideas-btn-gen">Generar ideas</button>
+              </div>
+            </div>
+            <div id="ideas-msg" class="hint" style="margin-bottom:8px;"></div>
+            <div id="ideas-list" class="stack"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 10. AI STUDIO (PACKAGE, SCRIPT, THUMBNAIL + FEED SIMULATOR) -->
+      <section class="view" id="view-ai-studio">
+        <header class="view-header">
+          <div class="taton-ai-header">
+            <img class="taton-ai-avatar sm" src="../../assets/taton-avatar.png" alt="Taton Studio IA" />
+            <div>
+              <h1>Estudio IA con Taton</h1>
+              <p class="subtitle">Generador de títulos, ganchos, guiones y miniaturas con simulador de feed.</p>
+            </div>
+          </div>
+          <div class="subtabs">
+            <button type="button" class="subtab active" data-ais-tab="package">Títulos y SEO</button>
+            <button type="button" class="subtab" data-ais-tab="script">Guionista</button>
+            <button type="button" class="subtab" data-ais-tab="thumb">Miniaturas + Feed</button>
+          </div>
+        </header>
+
+        <!-- Package Subtab -->
+        <div class="ais-panel active" id="ais-panel-package">
+          <div class="card">
+            <div class="form-grid">
+              <div class="field">
+                <label>Tema o idea del video</label>
+                <input id="pkg-topic" class="input" placeholder="Ej. Cómo editar Shorts virales en 10 min" />
+              </div>
+              <div class="field">
+                <label>Keyword objetivo</label>
+                <input id="pkg-kw" class="input" placeholder="Ej. editar shorts capcut" />
+              </div>
+              <div class="field">
+                <label>Formato</label>
+                <select id="pkg-format" class="input">
+                  <option value="long">Video largo</option>
+                  <option value="short">YouTube Short</option>
+                </select>
+              </div>
+            </div>
+            <div class="btn-row" style="margin-top:10px;">
+              <button class="btn primary" id="pkg-btn-gen">Generar paquete SEO</button>
+              <button class="btn" id="pkg-btn-send-seo">Enviar al Laboratorio SEO</button>
+              <span id="pkg-msg" class="hint" style="margin:0;"></span>
+            </div>
+          </div>
+          <div id="pkg-results" class="grid-2-wide hidden"></div>
+        </div>
+
+        <!-- Script Subtab -->
+        <div class="ais-panel" id="ais-panel-script">
+          <div class="card">
+            <div class="form-grid">
+              <div class="field">
+                <label>Título o tema</label>
+                <input id="scr-title" class="input" placeholder="Título provisional" />
+              </div>
+              <div class="field">
+                <label>Keyword</label>
+                <input id="scr-kw" class="input" placeholder="Opcional" />
+              </div>
+              <div class="field">
+                <label>Formato</label>
+                <select id="scr-format" class="input">
+                  <option value="long">Video largo</option>
+                  <option value="short">YouTube Short</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Duración objetivo</label>
+                <input id="scr-duration" class="input" placeholder="Ej. 8 min o 45 seg" value="8 min" />
+              </div>
+              <div class="field">
+                <label>Tono</label>
+                <input id="scr-tone" class="input" placeholder="directo y dinámico" value="directo y dinámico" />
+              </div>
+            </div>
+            <div class="btn-row" style="margin-top:10px;">
+              <button class="btn primary" id="scr-btn-gen">Escribir guion</button>
+              <button class="btn" id="scr-btn-copy">Copiar Markdown</button>
+              <button class="btn" id="scr-btn-download">Descargar .txt</button>
+              <span id="scr-msg" class="hint" style="margin:0;"></span>
+            </div>
+          </div>
+          <div id="scr-results" class="card hidden"></div>
+        </div>
+
+        <!-- Thumbnail + Feed Simulator Subtab -->
+        <div class="ais-panel" id="ais-panel-thumb">
+          <div class="grid-2-wide">
+            <div class="card">
+              <h2 style="margin-bottom:10px;">Generador de miniatura IA</h2>
+              <div class="stack">
+                <div class="field">
+                  <label>Concepto visual (prompt)</label>
+                  <textarea id="th-prompt" class="input" rows="3" placeholder="Ej. Creador sorprendido frente a una pantalla con gráfica subiendo en neón azul..."></textarea>
+                </div>
+                <div class="field">
+                  <label>Título de referencia</label>
+                  <input id="th-title" class="input" placeholder="Ej. Cómo conseguí 10,000 vistas en 24h" />
+                </div>
+                <div class="form-grid">
+                  <div class="field">
+                    <label>Estilo</label>
+                    <input id="th-style" class="input" value="alto contraste moderno, limpio" />
+                  </div>
+                  <div class="field">
+                    <label>Formato</label>
+                    <select id="th-format" class="input">
+                      <option value="long">16:9 (Video largo)</option>
+                      <option value="short">9:16 (Short)</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="btn-row" style="flex-wrap:wrap;">
+                  <button class="btn primary" id="th-btn-gen">Generar con Nano Banana</button>
+                  <label class="btn" style="cursor:pointer;">
+                    Subir imagen local
+                    <input id="th-file-input" type="file" accept="image/*" hidden />
+                  </label>
+                  <button class="btn" id="th-btn-download">Descargar PNG</button>
+                </div>
+                <div id="th-msg" class="hint"></div>
+                <div id="th-preview-wrap" class="thumb-preview-box">
+                  <span class="hint">Aquí aparecerá tu miniatura generada o subida.</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <h2>Simulador de Feed de YouTube</h2>
+                <div class="btn-row">
+                  <button class="btn small" id="sim-toggle-theme">Tema: Oscuro</button>
+                  <button class="btn small" id="sim-toggle-device">Vista: Escritorio</button>
+                </div>
+              </div>
+              <p class="hint" style="margin-bottom:10px;">Compara cómo destaca tu miniatura y título junto a videos del Tracker o Competidores.</p>
+              <div id="feed-sim-grid" class="feed-sim-grid"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 11. PRODUCTIVITY -->
+      <section class="view" id="view-productivity">
+        <header class="view-header">
+          <div>
+            <h1>Productividad</h1>
+            <p class="subtitle">Plantillas de comentarios, checklists personalizadas y exportación CSV.</p>
+          </div>
+        </header>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>Centro de exportación CSV</h2>
+          </div>
+          <div class="csv-bar">
+            <button class="btn" id="prod-csv-tracker">Tracker VPH (.csv)</button>
+            <button class="btn" id="prod-csv-keywords">Keywords guardadas (.csv)</button>
+            <button class="btn" id="prod-csv-analytics">Analytics OAuth (.csv)</button>
+            <button class="btn" id="prod-csv-competitors">Competidores (.csv)</button>
+          </div>
+          <div id="prod-csv-msg" class="hint" style="margin-top:6px;"></div>
+        </div>
+
+        <div class="grid-2-wide">
+          <div class="card">
+            <div class="card-head">
+              <h2>Plantillas de comentarios</h2>
+              <button class="btn small" id="tpl-btn-reset">Restaurar base</button>
+            </div>
+            <div class="stack" style="margin-bottom:10px;">
+              <input id="tpl-new-title" class="input" placeholder="Nombre de la plantilla" />
+              <textarea id="tpl-new-body" class="input" rows="2" placeholder="Texto de respuesta rápida..."></textarea>
+              <button class="btn primary small" id="tpl-btn-add" style="align-self:flex-start;">+ Añadir plantilla</button>
+            </div>
+            <div id="tpl-msg" class="hint" style="margin-bottom:6px;"></div>
+            <div id="tpl-list" class="stack"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>Editor de Checklists pre-publicación</h2>
+              <button class="btn small" id="cl-btn-reset">Restaurar defaults</button>
+            </div>
+            <div class="stack">
+              <div class="field">
+                <label>Video largo (1 línea por ítem)</label>
+                <textarea id="cl-long-text" class="input" rows="6"></textarea>
+              </div>
+              <div class="field">
+                <label>YouTube Shorts (1 línea por ítem)</label>
+                <textarea id="cl-short-text" class="input" rows="6"></textarea>
+              </div>
+              <div class="btn-row">
+                <button class="btn primary small" id="cl-btn-save">Guardar checklists</button>
+                <span id="cl-msg" class="hint" style="margin:0;"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <!-- 12. THUMBNAIL PRE-TEST (A/B VISUAL) -->
+      <section class="view" id="view-thumb-test">
+        <header class="view-header">
+          <div>
+            <h1>Pre-test de Miniaturas (A/B visual)</h1>
+            <p class="subtitle">Compara hasta 3 miniaturas locales en contexto real antes de usar «Probar y comparar» en YouTube Studio. Sin permisos de escritura ni API.</p>
+          </div>
+          <div class="btn-row">
+            <button class="btn" id="tpt-btn-new">Nuevo pre-test</button>
+            <button class="btn primary" id="tpt-btn-open-studio">Abrir en YouTube Studio (Probar y comparar) ↗</button>
+          </div>
+        </header>
+
+        <div class="card toolbar">
+          <div class="field" style="flex:1;min-width:220px;margin:0;">
+            <input id="tpt-video-id" class="input" placeholder="ID o URL del video de YouTube (opcional para enlazar a Studio)" />
+          </div>
+          <div class="seg-toggle">
+            <button type="button" id="tpt-fmt-long" class="active">16:9 Video largo</button>
+            <button type="button" id="tpt-fmt-short">9:16 Short</button>
+          </div>
+          <label class="inline-check">
+            <input type="checkbox" id="tpt-safe-zone" checked />
+            <span>Mostrar zona segura</span>
+          </label>
+        </div>
+
+        <div class="tpt-studio-callout">
+          <span>💡 Paso final en YouTube: cuando elijas tus candidatas, pulsa <strong>Abrir en YouTube Studio (Probar y comparar)</strong> para cargarlas en la herramienta nativa de YouTube y registrar aquí al ganador.</span>
+        </div>
+
+        <div class="tpt-abc-grid">
+          <div class="card tpt-slot-card" data-tpt-slot="A">
+            <div class="row-between">
+              <div class="btn-row">
+                <span class="pill">Variante A</span>
+                <strong id="tpt-score-A" class="tpt-score">—</strong>
+              </div>
+              <button type="button" class="btn small" data-tpt-clear="A">Limpiar</button>
+            </div>
+            <div class="tpt-dropzone" data-tpt-drop="A">
+              <div class="tpt-preview-stage long" id="tpt-preview-A">
+                <span class="hint">Arrastra una imagen aquí</span>
+              </div>
+              <label class="btn small tpt-file-btn">
+                Seleccionar archivo
+                <input type="file" id="tpt-file-A" accept="image/*" hidden />
+              </label>
+            </div>
+            <input id="tpt-title-A" class="input" placeholder="Título opcional para variante A" />
+            <div id="tpt-checks-A" class="tpt-check-list"></div>
+          </div>
+
+          <div class="card tpt-slot-card" data-tpt-slot="B">
+            <div class="row-between">
+              <div class="btn-row">
+                <span class="pill">Variante B</span>
+                <strong id="tpt-score-B" class="tpt-score">—</strong>
+              </div>
+              <button type="button" class="btn small" data-tpt-clear="B">Limpiar</button>
+            </div>
+            <div class="tpt-dropzone" data-tpt-drop="B">
+              <div class="tpt-preview-stage long" id="tpt-preview-B">
+                <span class="hint">Arrastra una imagen aquí</span>
+              </div>
+              <label class="btn small tpt-file-btn">
+                Seleccionar archivo
+                <input type="file" id="tpt-file-B" accept="image/*" hidden />
+              </label>
+            </div>
+            <input id="tpt-title-B" class="input" placeholder="Título opcional para variante B" />
+            <div id="tpt-checks-B" class="tpt-check-list"></div>
+          </div>
+
+          <div class="card tpt-slot-card" data-tpt-slot="C">
+            <div class="row-between">
+              <div class="btn-row">
+                <span class="pill">Variante C</span>
+                <strong id="tpt-score-C" class="tpt-score">—</strong>
+              </div>
+              <button type="button" class="btn small" data-tpt-clear="C">Limpiar</button>
+            </div>
+            <div class="tpt-dropzone" data-tpt-drop="C">
+              <div class="tpt-preview-stage long" id="tpt-preview-C">
+                <span class="hint">Arrastra una imagen aquí</span>
+              </div>
+              <label class="btn small tpt-file-btn">
+                Seleccionar archivo
+                <input type="file" id="tpt-file-C" accept="image/*" hidden />
+              </label>
+            </div>
+            <input id="tpt-title-C" class="input" placeholder="Título opcional para variante C" />
+            <div id="tpt-checks-C" class="tpt-check-list"></div>
+          </div>
+        </div>
+
+        <div class="card has-taton-perch">
+          <div class="taton-perch taton-perch-top-play" data-taton-pose="playing" aria-hidden="true"></div>
+          <div class="card-head">
+            <h2>Simulador de feed real (YouTube)</h2>
+            <div class="btn-row" style="flex-wrap:wrap;">
+              <select id="tpt-sim-variant" class="input" style="width:auto;min-width:140px;">
+                <option value="all">Mostrar: A, B y C</option>
+                <option value="A">Solo variante A</option>
+                <option value="B">Solo variante B</option>
+                <option value="C">Solo variante C</option>
+              </select>
+              <button type="button" class="btn small" id="tpt-sim-shuffle">🔀 Mezclar posición</button>
+              <button type="button" class="btn small" id="tpt-sim-theme">Tema: Oscuro</button>
+              <button type="button" class="btn small" id="tpt-sim-device">Vista: Escritorio</button>
+            </div>
+          </div>
+          <p class="hint" style="margin-bottom:10px;">Se mezcla con videos reales de tus Competidores y Tracker para comprobar si tus miniaturas destacan.</p>
+          <div id="tpt-feed-grid" class="feed-sim-grid"></div>
+        </div>
+
+        <div class="grid-2-wide">
+          <div class="card stack">
+            <h2>Checklist, notas y ganador</h2>
+            <div id="tpt-checklist" class="checklist"></div>
+            <div class="field">
+              <label>Notas del pre-test</label>
+              <textarea id="tpt-notes" class="input" rows="2" placeholder="Ej. La variante B tiene mejor contraste en móvil..."></textarea>
+            </div>
+            <div class="form-grid">
+              <div class="field">
+                <label>Ganador tras «Probar y comparar»</label>
+                <select id="tpt-winner" class="input">
+                  <option value="">Sin decidir</option>
+                  <option value="A">Variante A</option>
+                  <option value="B">Variante B</option>
+                  <option value="C">Variante C</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Resultado observado (opcional)</label>
+                <input id="tpt-result-note" class="input" placeholder="Ej. +18% watch time share" />
+              </div>
+            </div>
+            <label class="inline-check">
+              <input type="checkbox" id="tpt-save-thumbs" checked />
+              <span>Guardar vistas previas reducidas (~320px JPEG). Desmarca para guardar solo metadatos y notas.</span>
+            </label>
+            <div class="btn-row">
+              <button type="button" class="btn primary" id="tpt-btn-save">Guardar pre-test local</button>
+              <span id="tpt-msg" class="hint" style="margin:0;"></span>
+            </div>
+          </div>
+
+          <div class="card stack">
+            <div class="card-head">
+              <h2>Pre-tests guardados</h2>
+              <span class="pill" id="tpt-saved-count">0/20</span>
+            </div>
+            <div id="tpt-saved-list" class="stack"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- HORARIOS ENG / ESP -->
+      <section class="view" id="view-schedule">
+        <header class="view-header">
+          <div>
+            <h1>Horarios de publicación (ENG / ESP)</h1>
+            <p class="subtitle">Ventanas PRIME de máxima cobertura simultánea y tablas generales por idioma y región, convertidas automáticamente a tu zona horaria.</p>
+          </div>
+          <div class="btn-row sch-header-actions">
+            <span class="pill sch-tz-pill" id="sch-tz-badge">Tu hora: —</span>
+            <button type="button" class="btn" id="sch-btn-audit">Mi mapa 7×8</button>
+            <a class="btn primary" id="sch-btn-studio" href="https://studio.youtube.com/" target="_blank" rel="noopener noreferrer">YouTube Studio → Audiencia ↗</a>
+          </div>
+        </header>
+
+        <div class="card sch-prime-card has-taton-perch">
+          <div class="taton-perch taton-perch-top-sleep" data-taton-pose="sleeping" aria-hidden="true"></div>
+          <div class="card-head">
+            <h2><span class="sch-prime-tag">★ PRIME</span> Máxima cobertura por idioma y región</h2>
+            <span class="pill">ENG + ESP · Largos y Shorts</span>
+          </div>
+          <p class="hint" style="margin:0 0 12px;">
+            Franjas diseñadas para capturar el mayor solapamiento simultáneo entre mercados principales. La columna <strong>Publicar (tu hora)</strong> descuenta 1 h para indexación.
+          </p>
+          <div class="table-wrap">
+            <table class="an-table sch-table">
+              <thead>
+                <tr>
+                  <th>Ventana PRIME</th>
+                  <th>Publicar (tu hora)</th>
+                  <th>Pico audiencia (tu hora)</th>
+                  <th>Hora simultánea por mercado</th>
+                  <th>Mejores días</th>
+                </tr>
+              </thead>
+              <tbody id="sch-prime-tbody"></tbody>
+            </table>
+          </div>
+          <p class="hint" style="margin:10px 0 0;">
+            Nota: <strong>Australia (AEST/AEDT)</strong> opera en huso opuesto a EE.UU. y Reino Unido; si es tu audiencia principal, consulta su fila independiente en la tabla ENG inferior.
+          </p>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>Tabla general — Audiencia ENG</h2>
+            <span class="pill">EE.UU. · Canadá · UK · Australia</span>
+          </div>
+          <div class="table-wrap">
+            <table class="an-table sch-table">
+              <thead>
+                <tr>
+                  <th>Mercado / Región</th>
+                  <th>Pico Largos (local)</th>
+                  <th>Subir Largos (tu hora)</th>
+                  <th>Pico Shorts (local)</th>
+                  <th>Subir Shorts (tu hora)</th>
+                  <th>Mejores días</th>
+                </tr>
+              </thead>
+              <tbody id="sch-eng-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>Tabla general — Audiencia ESP</h2>
+            <span class="pill">MX · CO/PE · AR/CL · España · US Hispano</span>
+          </div>
+          <div class="table-wrap">
+            <table class="an-table sch-table">
+              <thead>
+                <tr>
+                  <th>Mercado / Región</th>
+                  <th>Pico Largos (local)</th>
+                  <th>Subir Largos (tu hora)</th>
+                  <th>Pico Shorts (local)</th>
+                  <th>Subir Shorts (tu hora)</th>
+                  <th>Mejores días</th>
+                </tr>
+              </thead>
+              <tbody id="sch-esp-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>Fuentes fidedignas y verificación real</h2>
+            <span class="pill">Verificables</span>
+          </div>
+          <div id="sch-sources-grid" class="sch-sources-grid"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Interactive Corner Companion: Taton -->
+  <div class="taton-corner-pet" id="taton-corner-pet" data-pose="curious">
+    <div class="taton-pet-bubble" id="taton-pet-bubble" aria-live="polite"></div>
+    <div class="taton-pet-controls">
+      <button type="button" class="taton-mini-btn" id="taton-pet-mood" title="Cambiar pose (atento / jugando / dormido)">🐾</button>
+      <button type="button" class="taton-mini-btn" id="taton-pet-min" title="Minimizar a Taton">−</button>
+    </div>
+    <button type="button" class="taton-pet-body" id="taton-pet-body" title="Acariciar a Taton">
+      <span id="taton-pet-art"></span>
+    </button>
+  </div>
+  <button type="button" class="taton-pet-restore hidden" id="taton-pet-restore" title="Mostrar a Taton">
+    <img src="../../assets/taton-avatar.png" alt="Taton" />
+    <span>Taton</span>
+  </button>
+
+  <!-- Hidden Easter Egg Tribute -->
+  <div class="taton-modal hidden" id="taton-egg-modal" role="dialog" aria-modal="true" aria-label="Dedicatoria para Taton">
+    <div class="taton-modal-card">
+      <img class="taton-modal-avatar" src="../../assets/taton-avatar.png" alt="Taton" />
+      <h3>Para Taton</h3>
+      <p>Con amor hasta el cielo de tu amigo que te quiere y extraña &lt;3</p>
+      <span class="taton-modal-sig">BTechBoi Labs · Taton Tube</span>
+      <button type="button" class="btn primary" id="taton-egg-close">Cerrar</button>
+    </div>
+  </div>
+
+  <script src="../shared/seo.js"></script>
+  <script src="../shared/thumb-analyzer.js"></script>
+  <script src="../shared/schedule-benchmarks.js"></script>
+  <script src="../shared/taton-mascot.js"></script>
+  <script src="dashboard.js"></script>
+  <script src="dashboard-v14.js"></script>
+  <script src="thumb-pretest.js"></script>
+  <script src="schedule-panel.js"></script>
+  <script src="taton-companion.js"></script>
+</body>
+</html>

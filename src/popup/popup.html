@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Taton Tube</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" />
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <img class="brand-mascot" src="../../assets/taton-avatar.png" alt="Taton" />
+      <div class="brand-stack">
+        <span>TATON TUBE</span>
+        <small>BTechBoi Labs</small>
+      </div>
+    </div>
+    <div class="header-actions">
+      <span class="api-badge" id="api-status-badge">Modo público</span>
+      <button class="btn primary small" id="btn-open-dashboard" title="Abrir panel completo en nueva pestaña">⤢ Panel</button>
+    </div>
+  </header>
+
+  <div class="quick-hub-strip has-taton-popup-peek">
+    <div class="taton-popup-peek" id="popup-taton-peek" data-taton-pose="peeking" aria-hidden="true"></div>
+    <button type="button" class="quick-pill rec" id="btn-open-analytics" title="Abrir Analytics OAuth">Analytics</button>
+    <button type="button" class="quick-pill rec" id="btn-open-thumb-test" title="Abrir Pre-test de Miniaturas A/B">Pre-test A/B</button>
+    <button type="button" class="quick-pill" id="btn-open-outliers" title="Abrir Buscador de Outliers">Outliers</button>
+    <button type="button" class="quick-pill rec" id="btn-open-ai" title="Abrir AI Coach e Ideas">AI Coach</button>
+  </div>
+
+  <div class="channel-bar">
+    <span class="ch-dot" id="active-channel-dot" style="background:#ff1e2d;"></span>
+    <select id="active-channel-select" class="ch-select" title="Canal activo">
+      <option value="all">Todos los canales (0/5)</option>
+    </select>
+    <button class="btn small" id="btn-quick-add-ch" title="Añadir canal">+</button>
+  </div>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="channels">Canales</button>
+    <button class="tab" data-tab="tracker">Tracker</button>
+    <button class="tab" data-tab="keywords">Keywords</button>
+    <button class="tab" data-tab="seo">SEO</button>
+    <button class="tab" data-tab="config">Config</button>
+  </nav>
+
+  <main class="content">
+    <!-- CHANNELS TAB -->
+    <section class="panel active" id="tab-channels">
+      <div class="row-between">
+        <span class="section-title" id="channels-count-label">Mis canales (0/5)</span>
+        <div class="btn-row">
+          <button class="btn small" id="btn-refresh-channels">Actualizar</button>
+          <button class="btn small" id="btn-oauth-add-ch" title="Conectar canal con Google OAuth 2.0">+ Google</button>
+          <button class="btn primary small" id="btn-open-ch-form">+ Añadir</button>
+        </div>
+      </div>
+
+      <div id="channels-msg" class="hint"></div>
+
+      <div id="channels-summary" class="summary-card hidden">
+        <div class="summary-item">
+          <span class="summary-label">Subs totales</span>
+          <strong class="summary-val" id="sum-subs">—</strong>
+        </div>
+        <div class="summary-item">
+          <span class="summary-label">Videos seguidos</span>
+          <strong class="summary-val" id="sum-tracked">0</strong>
+        </div>
+        <div class="summary-item">
+          <span class="summary-label">Shorts seguidos</span>
+          <strong class="summary-val" id="sum-shorts">0</strong>
+        </div>
+      </div>
+
+      <form id="channel-form" class="ch-form hidden">
+        <input type="hidden" id="ch-form-id" />
+        <div class="grid-2">
+          <div class="field">
+            <label>Nombre</label>
+            <input id="ch-form-name" class="input" placeholder="Ej. KuboZero" required />
+          </div>
+          <div class="field">
+            <label>@Handle / UC... / URL</label>
+            <input id="ch-form-handle" class="input" placeholder="@tucanal" required />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label>Idioma</label>
+            <select id="ch-form-lang" class="input">
+              <option value="es">Español (es)</option>
+              <option value="en">English (en)</option>
+              <option value="pt">Português (pt)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Formato principal</label>
+            <select id="ch-form-format" class="input">
+              <option value="mixto">Mixto (Videos + Shorts)</option>
+              <option value="long">Video largo</option>
+              <option value="short">Shorts</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label>Color</label>
+          <div class="color-swatches" id="ch-color-swatches"></div>
+        </div>
+        <div class="btn-row" style="justify-content:flex-end;">
+          <button type="button" class="btn small" id="btn-cancel-ch-form">Cancelar</button>
+          <button type="submit" class="btn primary small" id="btn-save-ch-form">Guardar canal</button>
+        </div>
+      </form>
+
+      <div id="channels-list" class="list"></div>
+    </section>
+
+    <!-- TRACKER TAB -->
+    <section class="panel" id="tab-tracker">
+      <div class="row-between">
+        <span class="section-title">Videos y Shorts seguidos</span>
+        <button class="btn primary small" id="btn-refresh-tracker">Actualizar API</button>
+      </div>
+      <div id="tracker-filter-row" class="row-between hidden">
+        <span id="tracker-filter-label" class="hint" style="margin:0;"></span>
+        <label class="inline-check"><input type="checkbox" id="chk-tracker-show-all" /> Mostrar todos</label>
+      </div>
+      <div id="tracker-msg" class="hint"></div>
+      <div id="tracker-list" class="list"></div>
+    </section>
+
+    <!-- KEYWORDS TAB -->
+    <section class="panel" id="tab-keywords">
+      <div id="kw-scope-label" class="hint"></div>
+      <div class="search-row">
+        <input id="kw-input" class="input" placeholder="Buscar keyword en YouTube..." />
+        <button class="btn primary" id="btn-kw-search">Buscar</button>
+      </div>
+      <div class="modifiers">
+        <button class="chip-mod" data-mod="cómo ">+ cómo</button>
+        <button class="chip-mod" data-mod="mejor ">+ mejor</button>
+        <button class="chip-mod" data-mod="tutorial ">+ tutorial</button>
+        <button class="chip-mod" data-mod=" vs">+ vs</button>
+        <button class="chip-mod" data-mod=" #shorts">+ #shorts</button>
+        <button class="chip-mod" data-mod=" 2026">+ 2026</button>
+      </div>
+      <div id="kw-meta" class="hint"></div>
+      <div class="row-between" style="margin-top:6px;">
+        <span class="section-title">Sugerencias</span>
+        <button class="btn small" id="btn-kw-copy-all">Copiar todas</button>
+      </div>
+      <div id="kw-results" class="kw-list"></div>
+
+      <div class="row-between" style="margin-top:10px;">
+        <span class="section-title">Guardadas</span>
+        <button class="btn small" id="btn-kw-copy-saved">Copiar</button>
+      </div>
+      <div id="kw-saved" class="kw-saved"></div>
+    </section>
+
+    <!-- SEO TAB -->
+    <section class="panel" id="tab-seo">
+      <div class="row-between">
+        <span class="section-title">Analizador SEO local</span>
+        <div class="seg-toggle">
+          <button type="button" id="seo-fmt-long" class="active">Video largo</button>
+          <button type="button" id="seo-fmt-short">Short</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>Keyword objetivo</label>
+        <input id="seo-kw" class="input" placeholder="Ej. blender tutorial español" />
+      </div>
+      <div class="field">
+        <label>Título (<span id="seo-title-count">0</span> chars)</label>
+        <input id="seo-title" class="input" placeholder="Escribe el título del video o Short..." />
+      </div>
+      <div class="field">
+        <label>Descripción (<span id="seo-desc-count">0</span> chars)</label>
+        <textarea id="seo-desc" class="input textarea" placeholder="Pega la descripción, hashtags (#shorts), enlaces..."></textarea>
+      </div>
+      <div class="field">
+        <label>Etiquetas separadas por coma (<span id="seo-tags-count">0</span>/500)</label>
+        <input id="seo-tags" class="input" placeholder="tag1, tag2, tag3..." />
+      </div>
+      <div class="seo-card">
+        <div class="row-between">
+          <strong id="seo-score-label">Score SEO local</strong>
+          <strong id="seo-score">0/100</strong>
+        </div>
+        <div class="bar-track"><div class="bar-fill" id="seo-bar"></div></div>
+      </div>
+      <div id="seo-checks" class="checks"></div>
+    </section>
+
+    <!-- CONFIG TAB -->
+    <section class="panel" id="tab-config">
+      <div class="field">
+        <label>YouTube Data API v3 Key (opcional)</label>
+        <div class="secret-row">
+          <input id="cfg-api-key" type="password" class="input" placeholder="AIza..." autocomplete="off" spellcheck="false" />
+          <button type="button" class="btn small secret-btn" data-toggle-secret="cfg-api-key" title="Mostrar u ocultar">Ver</button>
+          <button type="button" class="btn small secret-btn" data-copy-secret="cfg-api-key" title="Copiar al portapapeles">Copiar</button>
+          <button type="button" class="btn small secret-btn" data-paste-secret="cfg-api-key" title="Pegar desde el portapapeles">Pegar</button>
+        </div>
+        <div class="btn-row" style="margin-top:6px;">
+          <button class="btn small" id="btn-test-key">Probar key</button>
+          <span id="cfg-key-status" class="hint" style="margin:0;"></span>
+        </div>
+      </div>
+
+      <div class="toggles">
+        <label class="toggle-item"><input type="checkbox" id="cfg-watch" /><span>Mostrar panel en videos y Shorts (`/watch` y `/shorts`)</span></label>
+        <label class="toggle-item"><input type="checkbox" id="cfg-feed" /><span>Mostrar badges VPH / Outlier en feeds y Shorts</span></label>
+        <label class="toggle-item"><input type="checkbox" id="cfg-studio" /><span>Mostrar panel SEO y checklist en YouTube Studio</span></label>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label>Umbral Outlier (× mediana)</label>
+          <input id="cfg-outlier" type="number" step="0.5" min="1.2" max="20" class="input" />
+        </div>
+        <div class="field">
+          <label>Idioma keywords</label>
+          <select id="cfg-lang" class="input">
+            <option value="es">Español (es)</option>
+            <option value="en">English (en)</option>
+            <option value="pt">Português (pt)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Auto-actualización tracker y canales (min)</label>
+        <input id="cfg-interval" type="number" min="15" max="1440" class="input" />
+      </div>
+
+      <div class="divider"></div>
+      <div class="field">
+        <label>OAuth 2.0 — YouTube Analytics privado (multi-canal)</label>
+        <div class="search-row" style="margin-bottom:6px;">
+          <input id="cfg-oauth-redirect" type="text" class="input" readonly value="" title="Redirect URI" />
+          <button type="button" class="btn small" id="btn-copy-redirect">Copiar URI</button>
+        </div>
+        <input id="cfg-oauth-client-id" type="text" class="input" placeholder="Client ID (...apps.googleusercontent.com)" style="margin-bottom:6px;" />
+        <div class="secret-row">
+          <input id="cfg-oauth-client-secret" type="password" class="input" placeholder="Client Secret (GOCSPX-...)" autocomplete="off" spellcheck="false" />
+          <button type="button" class="btn small secret-btn" data-toggle-secret="cfg-oauth-client-secret" title="Mostrar u ocultar">Ver</button>
+          <button type="button" class="btn small secret-btn" data-copy-secret="cfg-oauth-client-secret" title="Copiar al portapapeles">Copiar</button>
+          <button type="button" class="btn small secret-btn" data-paste-secret="cfg-oauth-client-secret" title="Pegar desde el portapapeles">Pegar</button>
+        </div>
+        <div class="hint" style="margin-top:4px;">Un solo Client ID sirve para hasta 5 canales. Añade los correos como Test Users en Google Cloud Console.</div>
+      </div>
+
+      <div class="divider"></div>
+      <div class="field">
+        <label>Gemini AI API Key (opcional — AI Coach, Ideas, Guiones y Miniaturas)</label>
+        <div class="secret-row">
+          <input id="cfg-gemini-key" type="password" class="input" placeholder="AIza..." autocomplete="off" spellcheck="false" />
+          <button type="button" class="btn small secret-btn" data-toggle-secret="cfg-gemini-key" title="Mostrar u ocultar">Ver</button>
+          <button type="button" class="btn small secret-btn" data-copy-secret="cfg-gemini-key" title="Copiar al portapapeles">Copiar</button>
+          <button type="button" class="btn small secret-btn" data-paste-secret="cfg-gemini-key" title="Pegar desde el portapapeles">Pegar</button>
+        </div>
+        <div class="btn-row" style="margin-top:6px;">
+          <button type="button" class="btn small" id="btn-test-gemini">Probar Gemini</button>
+          <span id="cfg-gemini-status" class="hint" style="margin:0;"></span>
+        </div>
+      </div>
+
+      <button class="btn primary full" id="btn-save-cfg">Guardar configuración</button>
+      <div id="cfg-msg" class="hint" style="margin-top:4px;"></div>
+
+      <div class="divider"></div>
+      <div class="btn-row">
+        <button class="btn small" id="btn-export-data">Exportar JSON</button>
+        <button class="btn danger small" id="btn-clear-data">Borrar métricas/keywords</button>
+      </div>
+      <div class="hint" style="margin-top:2px;">Tus canales configurados se conservan al borrar métricas.</div>
+    </section>
+  </main>
+
+  <script src="../shared/seo.js"></script>
+  <script src="../shared/taton-mascot.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
