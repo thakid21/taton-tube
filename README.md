@@ -1,6 +1,6 @@
 # Taton Tube — por BTechBoi Labs (v1.4.0)
 
-Extension local Manifest V3 para YouTube y Shorts, creada por **BTechBoi Labs**, con **Taton** (gato blanco de ojos amarillos) como mascota y asistente de IA. Sin dependencias externas ni compilacion, 100% local y con permisos de solo lectura. Funciona en **Chrome, Brave y Edge**.
+Extension local Manifest V3 para YouTube y Shorts, creada por **BTechBoi Labs**, con **Taton** como mascota y asistente de IA. Sin dependencias externas ni compilacion, 100% local y con permisos de solo lectura. Funciona en **Chrome, Brave y Edge**.
 
 > **Version interactiva e imprimible a PDF:** abre [`guia-usuario/index.html`](guia-usuario/index.html) en tu navegador y pulsa **Imprimir / Guardar PDF** (`Ctrl + P`).
 
